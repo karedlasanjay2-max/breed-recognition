@@ -2,4 +2,4 @@ tensorflow==2.22.0
 keras==3.15.1
 streamlit
 pillow
-numpy
+numpy<2.6
