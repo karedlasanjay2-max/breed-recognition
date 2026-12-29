@@ -110,6 +110,9 @@ with right:
             st.write(f"**Features to check:** {features}")
         else:
             st.warning("Not sure. Try a clearer side view of one of the 5 supported breeds.")
+        top_two = {classes[order[0]], classes[order[1]]}
+        if top_two == {"Sahiwal", "Red_Sindhi"} and probs[order[1]] > 0.20:
+            st.info("This could be Sahiwal or Red Sindhi. Please confirm with an expert.")
         st.write("**Closest matches**")
         for i in order[:3]:
             st.markdown(f'{nice(classes[i])}: {probs[i]:.0%}<div class="bar">'
