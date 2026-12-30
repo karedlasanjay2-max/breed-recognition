@@ -1,4 +1,3 @@
-import json
 import os
 import urllib.request
 import numpy as np
@@ -9,25 +8,29 @@ st.set_page_config(page_title="Pashu Pehchan | Breed recognition", page_icon="�
 
 # name: (type, region, features to look for, test recall)
 INFO = {
-    "Gir": ("Cattle", "Gujarat", "Domed forehead, long drooping ears, curved horns.", 0.87),
-    "Sahiwal": ("Cattle", "Punjab region", "Reddish-brown coat, loose skin, short horns.", 0.65),
-    "Red_Sindhi": ("Cattle", "Sindh", "Deep red coat, compact body, thick horns.", 0.84),
-    "Murrah": ("Buffalo", "Haryana", "Jet black body, tightly curled horns.", 0.97),
-    "Jaffarabadi": ("Buffalo", "Gujarat", "Very large body, heavy head, drooping horns.", 0.82),
+    "Gir": ("Cattle", "Gujarat", "Domed forehead, long drooping ears, curved horns.", 0.75),
+    "Sahiwal": ("Cattle", "Punjab region", "Reddish-brown coat, loose skin, short horns.", 0.63),
+    "Red_Sindhi": ("Cattle", "Sindh", "Deep red coat, compact body, thick horns.", 0.68),
+    "Kankrej": ("Cattle", "Gujarat and Rajasthan", "Silver-grey coat, large curved horns.", 0.88),
+    "Ongole": ("Cattle", "Andhra Pradesh", "White coat, large muscular body, short horns.", 0.86),
+    "Murrah": ("Buffalo", "Haryana", "Jet black body, tightly curled horns.", 0.87),
+    "Jaffarabadi": ("Buffalo", "Gujarat", "Very large body, heavy head, drooping horns.", 0.80),
 }
 
+# same order as used in training
+CLASSES = ["Gir", "Jaffarabadi", "Kankrej", "Murrah", "Ongole", "Red_Sindhi", "Sahiwal"]
+
 MODEL_URL = ("https://github.com/karedlasanjay2-max/breed-recognition"
-             "/releases/download/v2/breed_model.keras")
+             "/releases/download/v3/breed_model.keras")
 
 @st.cache_resource(show_spinner="Loading the model...")
 def load_model():
     import tensorflow as tf
-    if not os.path.exists("breed_model_v2.keras"):
+    if not os.path.exists("breed_model_v3.keras"):
         urllib.request.urlretrieve(MODEL_URL, "model.part")
-        os.replace("model.part", "breed_model_v2.keras")
-    model = tf.keras.models.load_model("breed_model_v2.keras")
-    with open("classes.json") as f:
-        return model, json.load(f)
+        os.replace("model.part", "breed_model_v3.keras")
+    model = tf.keras.models.load_model("breed_model_v3.keras")
+    return model, CLASSES
 
 def nice(name):
     return name.replace("_", " ")
@@ -109,7 +112,7 @@ with right:
                         f'Confidence {score:.0%}</div>', unsafe_allow_html=True)
             st.write(f"**Features to check:** {features}")
         else:
-            st.warning("Not sure. Try a clearer side view of one of the 5 supported breeds.")
+            st.warning("Not sure. Try a clearer side view of one of the 7 supported breeds.")
         top_two = {classes[order[0]], classes[order[1]]}
         if top_two == {"Sahiwal", "Red_Sindhi"} and probs[order[1]] > 0.20:
             st.info("This could be Sahiwal or Red Sindhi. Please confirm with an expert.")
@@ -135,7 +138,7 @@ html('<div class="title" id="breeds">Supported breeds</div>')
 cards([f"<b>{nice(n)}</b><small>{v[0]} · {v[1]}</small><br>{v[2]}" for n, v in INFO.items()])
 
 html('<div class="title">Model performance</div>')
-cards(["<b>83%</b>Overall test accuracy", "<b>297</b>Test photos"] +
+cards(["<b>77%</b>Overall test accuracy", "<b>352</b>Test photos"] +
       [f"<b>{v[3]:.0%}</b>{nice(n)} photos correct" for n, v in INFO.items()])
 
 html('<div class="foot">Pashu Pehchan · B.Tech AI &amp; DS capstone project<br>'
